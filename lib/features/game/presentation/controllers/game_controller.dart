@@ -14,9 +14,9 @@ class GameController extends ChangeNotifier {
     required PuzzleGenerator puzzleGenerator,
     required BoardAnalyzer boardAnalyzer,
     required ScoreCalculator scoreCalculator,
-  })  : _puzzleGenerator = puzzleGenerator,
-        _boardAnalyzer = boardAnalyzer,
-        _scoreCalculator = scoreCalculator;
+  }) : _puzzleGenerator = puzzleGenerator,
+       _boardAnalyzer = boardAnalyzer,
+       _scoreCalculator = scoreCalculator;
 
   final PuzzleGenerator _puzzleGenerator;
   final BoardAnalyzer _boardAnalyzer;

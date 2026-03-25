@@ -7,6 +7,7 @@ import 'package:screenshot/screenshot.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../domain/models/game_result.dart';
+import '../widgets/season_background.dart';
 import 'game_page.dart';
 
 class ResultPage extends StatefulWidget {
@@ -51,10 +52,7 @@ class _ResultPageState extends State<ResultPage> {
     try {
       final imagePath = await _captureToTempFile();
       await SharePlus.instance.share(
-        ShareParams(
-          text: _shareText,
-          files: [XFile(imagePath)],
-        ),
+        ShareParams(text: _shareText, files: [XFile(imagePath)]),
       );
     } finally {
       if (mounted) {
@@ -74,9 +72,9 @@ class _ResultPageState extends State<ResultPage> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('画像を保存しました: $targetPath')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('画像を保存しました: $targetPath')));
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -87,80 +85,101 @@ class _ResultPageState extends State<ResultPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('結果')),
+      appBar: AppBar(
+        title: const Text('結果'),
+        backgroundColor: const Color(0xEFFFFFFF),
+      ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              Screenshot(
-                controller: _screenshotController,
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFFFFF),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFE0E0E0)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('結果', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 12),
-                      Text(
-                        widget.result.rank,
-                        style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800),
-                      ),
-                      const SizedBox(height: 12),
-                      Text('完成: ${widget.result.completedWordCount} / 3'),
-                      Text('残り: ${widget.result.remainingSeconds}秒'),
-                      Text('ミス: ${widget.result.missCount}'),
-                      Text('スコア: ${widget.result.score}'),
-                      if (widget.result.completedWords.isNotEmpty) ...[
+        child: SeasonBackground(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Screenshot(
+                  controller: _screenshotController,
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: const Color(0xF7FFFFFF),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFFE0E0E0)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          '結果',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                         const SizedBox(height: 8),
-                        Text('完成語: ${widget.result.completedWords.join(' / ')}'),
+                        Text(
+                          widget.result.rank,
+                          style: const TextStyle(
+                            fontSize: 32,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text('完成: ${widget.result.completedWordCount} / 3'),
+                        Text('残り: ${widget.result.remainingSeconds}秒'),
+                        Text('ミス: ${widget.result.missCount}'),
+                        Text('スコア: ${widget.result.score}'),
+                        if (widget.result.completedWords.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            '完成語: ${widget.result.completedWords.join(' / ')}',
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _busy ? null : _shareToXStyle,
-                  child: const Text('Xでシェア'),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: _busy ? null : _shareToXStyle,
+                    child: const Text('Xでシェア'),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: _busy ? null : _saveImage,
-                  child: const Text('画像を保存'),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: _busy ? null : _saveImage,
+                    child: const Text('画像を保存'),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: _busy
-                      ? null
-                      : () {
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute<void>(builder: (_) => const GamePage()),
-                          );
-                        },
-                  child: const Text('もう一度'),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: _busy
+                        ? null
+                        : () {
+                            Navigator.of(context).pushReplacement(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const GamePage(),
+                              ),
+                            );
+                          },
+                    child: const Text('もう一度'),
+                  ),
                 ),
-              ),
-              const Spacer(),
-              Text(
-                _busy ? '処理中です...' : '共有文面は下記テンプレートです\n$_shareText',
-                style: const TextStyle(color: Color(0xFF666666), fontSize: 12),
-              ),
-            ],
+                const Spacer(),
+                Text(
+                  _busy ? '処理中です...' : '共有文面は下記テンプレートです\n$_shareText',
+                  style: const TextStyle(
+                    color: Color(0xFF666666),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

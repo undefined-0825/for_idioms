@@ -65,9 +65,7 @@ void main() {
     );
 
     await tester.pumpWidget(
-      const MaterialApp(
-        home: ResultPage(result: result),
-      ),
+      const MaterialApp(home: ResultPage(result: result)),
     );
 
     expect(find.text('結果'), findsAtLeastNWidgets(1));
@@ -95,9 +93,7 @@ void main() {
     );
 
     await tester.pumpWidget(
-      const MaterialApp(
-        home: ResultPage(result: result),
-      ),
+      const MaterialApp(home: ResultPage(result: result)),
     );
 
     await tester.tap(find.text('もう一度'));

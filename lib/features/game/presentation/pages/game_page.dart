@@ -7,6 +7,7 @@ import '../../domain/services/score_calculator.dart';
 import '../controllers/game_controller.dart';
 import '../widgets/board_widget.dart';
 import '../widgets/completed_words_widget.dart';
+import '../widgets/season_background.dart';
 import 'result_page.dart';
 
 class GamePage extends StatefulWidget {
@@ -32,9 +33,7 @@ class _GamePageState extends State<GamePage> {
         return;
       }
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(
-          builder: (_) => ResultPage(result: result),
-        ),
+        MaterialPageRoute<void>(builder: (_) => ResultPage(result: result)),
       );
     };
     _controller.startGame();
@@ -86,6 +85,7 @@ class _GamePageState extends State<GamePage> {
         child: Scaffold(
           appBar: AppBar(
             title: const Text('ゲーム'),
+            backgroundColor: const Color(0xEFFFFFFF),
             leading: IconButton(
               icon: const Icon(Icons.arrow_back),
               onPressed: () async {
@@ -105,50 +105,52 @@ class _GamePageState extends State<GamePage> {
               }
 
               return SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '残り ${controller.remainingSeconds}秒',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w800,
-                              color: controller.remainingSeconds <= 10
-                                  ? const Color(0xFFFF6B6B)
-                                  : const Color(0xFF111111),
+                child: SeasonBackground(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              '残り ${controller.remainingSeconds}秒',
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w800,
+                                color: controller.remainingSeconds <= 10
+                                    ? const Color(0xFFFF6B6B)
+                                    : const Color(0xFF111111),
+                              ),
                             ),
-                          ),
-                          Text(
-                            'ミス ${controller.missCount}',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: Color(0xFF666666),
+                            Text(
+                              'ミス ${controller.missCount}',
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Color(0xFF666666),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      BoardWidget(
-                        boardState: board,
-                        onTileTap: controller.onTileTapped,
-                      ),
-                      const SizedBox(height: 16),
-                      CompletedWordsWidget(
-                        words: controller.completedWords.toList(),
-                      ),
-                      const Spacer(),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton(
-                          onPressed: controller.startGame,
-                          child: const Text('リセット'),
+                          ],
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 16),
+                        BoardWidget(
+                          boardState: board,
+                          onTileTap: controller.onTileTapped,
+                        ),
+                        const SizedBox(height: 16),
+                        CompletedWordsWidget(
+                          words: controller.completedWords.toList(),
+                        ),
+                        const Spacer(),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            onPressed: controller.startGame,
+                            child: const Text('リセット'),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );

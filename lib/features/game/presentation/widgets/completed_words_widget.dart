@@ -24,10 +24,7 @@ class CompletedWordsWidget extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           if (words.isEmpty)
-            const Text(
-              'まだ完成していません',
-              style: TextStyle(color: Color(0xFF666666)),
-            )
+            const Text('まだ完成していません', style: TextStyle(color: Color(0xFF666666)))
           else
             Wrap(
               spacing: 8,
@@ -35,7 +32,10 @@ class CompletedWordsWidget extends StatelessWidget {
               children: words
                   .map(
                     (word) => Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFFFE6E6),
                         borderRadius: BorderRadius.circular(999),

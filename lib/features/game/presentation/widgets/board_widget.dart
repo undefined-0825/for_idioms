@@ -28,10 +28,7 @@ class BoardWidget extends StatelessWidget {
         ),
         itemBuilder: (context, index) {
           final tile = boardState.tiles[index];
-          return TileWidget(
-            tile: tile,
-            onTap: () => onTileTap(index),
-          );
+          return TileWidget(tile: tile, onTap: () => onTileTap(index));
         },
       ),
     );

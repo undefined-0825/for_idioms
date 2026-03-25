@@ -3,11 +3,7 @@ import 'package:flutter/material.dart';
 import '../../domain/models/tile_model.dart';
 
 class TileWidget extends StatelessWidget {
-  const TileWidget({
-    super.key,
-    required this.tile,
-    required this.onTap,
-  });
+  const TileWidget({super.key, required this.tile, required this.onTap});
 
   final TileModel tile;
   final VoidCallback onTap;

@@ -9,11 +9,7 @@ class TileModel {
   final String char;
   final bool isEmpty;
 
-  TileModel copyWith({
-    int? id,
-    String? char,
-    bool? isEmpty,
-  }) {
+  TileModel copyWith({int? id, String? char, bool? isEmpty}) {
     return TileModel(
       id: id ?? this.id,
       char: char ?? this.char,
