@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../domain/models/game_mode.dart';
 import '../../domain/services/board_analyzer.dart';
 import '../../domain/services/puzzle_generator.dart';
 import '../../domain/services/score_calculator.dart';
@@ -11,7 +12,12 @@ import '../widgets/season_background.dart';
 import 'result_page.dart';
 
 class GamePage extends StatefulWidget {
-  const GamePage({super.key});
+  const GamePage({
+    super.key,
+    required this.mode,
+  });
+
+  final GameMode mode;
 
   @override
   State<GamePage> createState() => _GamePageState();
@@ -33,10 +39,15 @@ class _GamePageState extends State<GamePage> {
         return;
       }
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => ResultPage(result: result)),
+        MaterialPageRoute<void>(
+          builder: (_) => ResultPage(
+            result: result,
+            mode: _controller.mode,
+          ),
+        ),
       );
     };
-    _controller.startGame();
+    _controller.startGame(mode: widget.mode);
   }
 
   @override
@@ -110,27 +121,49 @@ class _GamePageState extends State<GamePage> {
                     padding: const EdgeInsets.all(16),
                     child: Column(
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              '残り ${controller.remainingSeconds}秒',
-                              style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w800,
-                                color: controller.remainingSeconds <= 10
-                                    ? const Color(0xFFFF6B6B)
-                                    : const Color(0xFF111111),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xBFFFFFFF),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              if (controller.mode == GameMode.timeAttack)
+                                Text(
+                                  '残り ${controller.remainingSeconds}秒',
+                                  style: TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w800,
+                                    color: controller.remainingSeconds <= 10
+                                        ? const Color(0xFFFF6B6B)
+                                        : const Color(0xFF111111),
+                                  ),
+                                )
+                              else
+                                const Text(
+                                  '時間無制限',
+                                  style: TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF111111),
+                                  ),
+                                ),
+                              Text(
+                                'ミス ${controller.missCount}',
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  color: Color(0xFF333333),
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
-                            ),
-                            Text(
-                              'ミス ${controller.missCount}',
-                              style: const TextStyle(
-                                fontSize: 14,
-                                color: Color(0xFF666666),
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 16),
                         BoardWidget(
@@ -145,7 +178,9 @@ class _GamePageState extends State<GamePage> {
                         SizedBox(
                           width: double.infinity,
                           child: OutlinedButton(
-                            onPressed: controller.startGame,
+                            onPressed: () => controller.startGame(
+                              mode: controller.mode,
+                            ),
                             child: const Text('リセット'),
                           ),
                         ),

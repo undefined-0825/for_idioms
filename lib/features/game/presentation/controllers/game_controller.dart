@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/models/board_state.dart';
 import '../../domain/models/four_char_word.dart';
+import '../../domain/models/game_mode.dart';
 import '../../domain/models/game_result.dart';
 import '../../domain/services/board_analyzer.dart';
 import '../../domain/services/puzzle_generator.dart';
@@ -34,31 +35,36 @@ class GameController extends ChangeNotifier {
   int moveCount = 0;
   int remainingSeconds = 60;
   bool isRunning = false;
+  GameMode mode = GameMode.timeAttack;
 
-  void startGame() {
+  void startGame({required GameMode mode}) {
     _timer?.cancel();
     _isFinishing = false;
+
+    this.mode = mode;
 
     selectedWords = _puzzleGenerator.pickWords();
     boardState = _puzzleGenerator.generateBoard(selectedWords);
     completedWords = <String>{};
     missCount = 0;
     moveCount = 0;
-    remainingSeconds = 60;
+    remainingSeconds = mode == GameMode.timeAttack ? 60 : 0;
     isRunning = true;
 
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (remainingSeconds <= 0) {
-        finishGame();
-        return;
-      }
-      remainingSeconds -= 1;
-      if (remainingSeconds <= 0) {
-        finishGame();
-        return;
-      }
-      notifyListeners();
-    });
+    if (mode == GameMode.timeAttack) {
+      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (remainingSeconds <= 0) {
+          finishGame();
+          return;
+        }
+        remainingSeconds -= 1;
+        if (remainingSeconds <= 0) {
+          finishGame();
+          return;
+        }
+        notifyListeners();
+      });
+    }
 
     notifyListeners();
   }

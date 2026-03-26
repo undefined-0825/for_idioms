@@ -6,14 +6,20 @@ import 'package:path_provider/path_provider.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../domain/models/game_mode.dart';
 import '../../domain/models/game_result.dart';
 import '../widgets/season_background.dart';
 import 'game_page.dart';
 
 class ResultPage extends StatefulWidget {
-  const ResultPage({super.key, required this.result});
+  const ResultPage({
+    super.key,
+    required this.result,
+    required this.mode,
+  });
 
   final GameResult result;
+  final GameMode mode;
 
   @override
   State<ResultPage> createState() => _ResultPageState();
@@ -26,7 +32,9 @@ class _ResultPageState extends State<ResultPage> {
   String get _shareText =>
       '四字熟語1分チャレンジで「${widget.result.rank}」でした！\n'
       '完成: ${widget.result.completedWordCount}/3\n'
-      '残り: ${widget.result.remainingSeconds}秒\n'
+      (widget.mode == GameMode.timeAttack
+        ? '残り: ${widget.result.remainingSeconds}秒\n'
+        : '時間: 無制限\n')
       'ミス: ${widget.result.missCount}\n\n'
       '#四字熟語1分チャレンジ';
 
@@ -125,7 +133,10 @@ class _ResultPageState extends State<ResultPage> {
                         ),
                         const SizedBox(height: 12),
                         Text('完成: ${widget.result.completedWordCount} / 3'),
-                        Text('残り: ${widget.result.remainingSeconds}秒'),
+                        if (widget.mode == GameMode.timeAttack)
+                          Text('残り: ${widget.result.remainingSeconds}秒')
+                        else
+                          const Text('時間: 無制限'),
                         Text('ミス: ${widget.result.missCount}'),
                         Text('スコア: ${widget.result.score}'),
                         if (widget.result.completedWords.isNotEmpty) ...[
@@ -149,7 +160,7 @@ class _ResultPageState extends State<ResultPage> {
                 const SizedBox(height: 8),
                 SizedBox(
                   width: double.infinity,
-                  child: OutlinedButton(
+                  child: FilledButton(
                     onPressed: _busy ? null : _saveImage,
                     child: const Text('画像を保存'),
                   ),
@@ -157,13 +168,13 @@ class _ResultPageState extends State<ResultPage> {
                 const SizedBox(height: 8),
                 SizedBox(
                   width: double.infinity,
-                  child: OutlinedButton(
+                  child: FilledButton(
                     onPressed: _busy
                         ? null
                         : () {
                             Navigator.of(context).pushReplacement(
                               MaterialPageRoute<void>(
-                                builder: (_) => const GamePage(),
+                                builder: (_) => GamePage(mode: widget.mode),
                               ),
                             );
                           },
@@ -171,11 +182,23 @@ class _ResultPageState extends State<ResultPage> {
                   ),
                 ),
                 const Spacer(),
-                Text(
-                  _busy ? '処理中です...' : '共有文面は下記テンプレートです\n$_shareText',
-                  style: const TextStyle(
-                    color: Color(0xFF666666),
-                    fontSize: 12,
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xBFFFFFFF),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    _busy ? '処理中です...' : '共有文面は下記テンプレートです\n$_shareText',
+                    style: const TextStyle(
+                      color: Color(0xFF333333),
+                      fontSize: 12,
+                      height: 1.4,
+                    ),
                   ),
                 ),
               ],

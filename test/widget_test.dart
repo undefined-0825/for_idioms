@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:for_idioms_app/features/game/domain/models/game_mode.dart';
 import 'package:for_idioms_app/features/game/domain/models/game_result.dart';
 import 'package:for_idioms_app/features/game/presentation/pages/result_page.dart';
 import 'package:for_idioms_app/main.dart';
@@ -20,7 +21,8 @@ void main() {
     await tester.pumpWidget(const FourIdiomsApp());
 
     expect(find.text('四字熟語1分チャレンジ'), findsOneWidget);
-    expect(find.text('はじめる'), findsOneWidget);
+    expect(find.text('タイムアタック（1分）'), findsOneWidget);
+    expect(find.text('リラックス（時間無制限）'), findsOneWidget);
     expect(find.textContaining('1プレイ60秒'), findsOneWidget);
   });
 
@@ -28,7 +30,7 @@ void main() {
     await _setLargeSurface(tester);
     await tester.pumpWidget(const FourIdiomsApp());
 
-    await tester.tap(find.text('はじめる'));
+    await tester.tap(find.text('タイムアタック（1分）'));
     await tester.pumpAndSettle();
 
     expect(find.text('ゲーム'), findsOneWidget);
@@ -40,7 +42,7 @@ void main() {
   testWidgets('Game画面の戻るで確認ダイアログが表示される', (WidgetTester tester) async {
     await _setLargeSurface(tester);
     await tester.pumpWidget(const FourIdiomsApp());
-    await tester.tap(find.text('はじめる'));
+    await tester.tap(find.text('タイムアタック（1分）'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.arrow_back));
@@ -65,7 +67,12 @@ void main() {
     );
 
     await tester.pumpWidget(
-      const MaterialApp(home: ResultPage(result: result)),
+      const MaterialApp(
+        home: ResultPage(
+          result: result,
+          mode: GameMode.timeAttack,
+        ),
+      ),
     );
 
     expect(find.text('結果'), findsAtLeastNWidgets(1));
@@ -93,7 +100,12 @@ void main() {
     );
 
     await tester.pumpWidget(
-      const MaterialApp(home: ResultPage(result: result)),
+      const MaterialApp(
+        home: ResultPage(
+          result: result,
+          mode: GameMode.timeAttack,
+        ),
+      ),
     );
 
     await tester.tap(find.text('もう一度'));
